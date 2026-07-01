@@ -9,7 +9,7 @@
 
 // Act as I2C slave at address 0x6d (or whatever).
 // Recognize following commands:
-// - Read 0x01: Query hardware version
+// - Read 0x01: Query legacy hardware version
 // - Read 0x02: Query legacy firmware version
 // - Read 0x03: Query hardware version
 // - Read 0x04: Query firmware version
@@ -68,7 +68,7 @@ void request_I2C_event_0x10() {
 }
 
 void request_I2C_event_0x12() {
-  // Query watchdog time remaining
+  // Query watchdog limit
   // FIXME: magic numbers
   Wire.write(watchdog_limit >> 8);
   Wire.write(watchdog_limit & 0xff);
