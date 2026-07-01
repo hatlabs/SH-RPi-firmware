@@ -3,13 +3,29 @@
 set -euo pipefail
 shopt -s inherit_errexit
 
-PORT=$(ls /dev/tty.usbserial-* | tail -n 1)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Frozen prebuilt firmware. Flashing never rebuilds, so every board gets
+# identical bytes regardless of the toolchain on this machine.
+FIRMWARE_FILE="$SCRIPT_DIR/firmware/firmware_2.0.6.hex"
+
+# Flash with the avrdude that ships inside PlatformIO, so the host needs no
+# separately installed avrdude. Install it once with:
+#   pio pkg install -g -t platformio/tool-avrdude
+CORE_DIR="${PLATFORMIO_CORE_DIR:-$HOME/.platformio}"
+AVRDUDE="$CORE_DIR/packages/tool-avrdude/avrdude"
+CONF="$CORE_DIR/packages/tool-avrdude/avrdude.conf"
+if [ ! -x "$AVRDUDE" ] || [ ! -f "$CONF" ]; then
+    echo "Could not locate PlatformIO's avrdude." >&2
+    echo "  avrdude: $AVRDUDE" >&2
+    echo "Install it with: pio pkg install -g -t platformio/tool-avrdude" >&2
+    exit 1
+fi
+
 SPEED=230400
 DEVICE=attiny1616
 PROTOCOL=serialupdi
-AVRDUDE=$HOME/.platformio/packages/tool-avrdude/avrdude
-FIRMWARE_FILE="firmware/firmware_2.0.6.hex"
-CONF=$HOME/.platformio/packages/tool-avrdude/avrdude.conf
+
+PORT=$(ls /dev/tty.usbserial-* | tail -n 1)
 
 PRESENCE_CMD="$AVRDUDE -p $DEVICE -c $PROTOCOL -b $SPEED -P $PORT -n -q -q -q"
 
